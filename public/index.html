@@ -1,0 +1,515 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>Tomato • AI operations</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f5f5ef;
+      color: #1d2d24;
+      font:
+        14px Arial,
+        sans-serif;
+    }
+    header {
+      background: #152e26;
+      color: white;
+    }
+    nav,
+    main {
+      max-width: 1180px;
+      margin: auto;
+      padding: 20px 4%;
+    }
+    nav,
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    strong {
+      font-size: 21px;
+      letter-spacing: -1px;
+    }
+    i {
+      background: #ff6043;
+      border-radius: 50%;
+      display: inline-block;
+      width: 21px;
+      height: 19px;
+      transform: translateY(2px);
+    }
+    a {
+      color: inherit;
+    }
+    .push {
+      margin-left: auto;
+    }
+    h1 {
+      font-size: clamp(30px, 4vw, 46px);
+      letter-spacing: -2px;
+      margin: 18px 0;
+    }
+    h2 {
+      font-size: 18px;
+      letter-spacing: -0.5px;
+      margin: 0 0 16px;
+    }
+    small,
+    label,
+    th {
+      font: 11px monospace;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: #66756e;
+    }
+    button,
+    select,
+    input,
+    textarea {
+      padding: 11px;
+      border: 1px solid #d6ded7;
+      border-radius: 8px;
+      font: inherit;
+      max-width: 100%;
+      background: white;
+      color: #173e31;
+    }
+    button {
+      background: #204935;
+      color: white;
+      cursor: pointer;
+      border: 0;
+      font-weight: bold;
+    }
+    button:hover {
+      background: #37674e;
+    }
+    button:disabled {
+      opacity: 0.55;
+    }
+    .hot {
+      background: #d73d20;
+    }
+    section,
+    article {
+      background: white;
+      border: 1px solid #dfe3dd;
+      border-radius: 15px;
+      padding: 21px;
+      margin-bottom: 16px;
+      min-width: 0;
+      overflow: auto;
+    }
+    .grid,
+    #metrics {
+      display: grid;
+      gap: 15px;
+      grid-template-columns: 1.7fr 1fr;
+    }
+    #metrics {
+      grid-template-columns: repeat(5, 1fr);
+    }
+    b {
+      display: block;
+      font-size: 26px;
+      letter-spacing: -1px;
+      margin-top: 12px;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      white-space: nowrap;
+    }
+    td,
+    th {
+      text-align: left;
+      padding: 11px 8px;
+      border-bottom: 1px solid #ebece5;
+    }
+    td {
+      font: 12px monospace;
+    }
+    pre {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      line-height: 1.55;
+    }
+    p {
+      line-height: 1.55;
+      color: #56665d;
+    }
+    .pill {
+      background: #e6f5e9;
+      color: #246341;
+      border-radius: 20px;
+      padding: 7px 11px;
+      font-size: 12px;
+    }
+    #chart {
+      display: flex;
+      align-items: end;
+      height: 115px;
+      gap: 4px;
+      border-bottom: 1px solid #ddd;
+      background: repeating-linear-gradient(#eee 0 1px, transparent 1px 38px);
+    }
+    #chart span {
+      flex: 1;
+      max-width: 36px;
+      border-radius: 4px 4px 0 0;
+      background: #448061;
+    }
+    summary {
+      cursor: pointer;
+      font-weight: bold;
+    }
+    textarea {
+      width: 100%;
+      margin: 10px 0;
+    }
+    @media (max-width: 800px) {
+      .grid {
+        display: block;
+      }
+      #metrics {
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+      article {
+        margin: 0;
+        padding: 14px;
+      }
+      #metrics {
+        margin-bottom: 16px;
+      }
+      b {
+        font-size: 22px;
+      }
+    }
+  </style>
+  <header>
+    <nav>
+      <strong><i></i> Tomato</strong> &nbsp; / &nbsp; AI Platform
+      <a class="push" href="#eval">Evaluations</a><a href="#admin">Admin</a
+      ><a href="https://github.com/Ajay20Bdoller/tomato-ai-gateway">GitHub ↗</a>
+    </nav>
+  </header>
+  <main>
+    <div class="row">
+      <h1>Gateway overview</h1>
+      <span id="health" class="pill push">Connecting…</span
+      ><button onclick="refresh()">↻ Refresh</button>
+    </div>
+    <div id="metrics"></div>
+    <div class="grid">
+      <section>
+        <h2>Request latency</h2>
+        <div id="chart"></div>
+        <p id="caption"></p>
+      </section>
+      <section>
+        <h2>Refund desk</h2>
+        <div class="row">
+          <select id="order">
+            <option>T101 · Late · ₹349</option>
+            <option>T102 · On time · ₹189</option>
+            <option>T103 · Missing · ₹520</option></select
+          ><button class="hot" onclick="runAgent(this)">Run agent →</button>
+        </div>
+        <p id="answer">
+          Inspect an order and apply the refund policy using mock payments.
+        </p>
+      </section>
+    </div>
+    <section>
+      <h2>Recent traces</h2>
+      <div id="events"></div>
+    </section>
+    <div class="grid">
+      <section>
+        <h2>Spend by team</h2>
+        <div id="spend"></div>
+      </section>
+      <section>
+        <h2>Routing targets</h2>
+        <div id="targets"></div>
+      </section>
+    </div>
+    <section id="eval">
+      <div class="row">
+        <h2>Prompt evaluations</h2>
+        <button class="push" onclick="runEval(this)">Compare versions</button>
+      </div>
+      <p id="state"></p>
+      <div id="results"></div>
+      <details>
+        <summary>Prompt registry & test cases</summary>
+        <pre id="versions"></pre>
+      </details>
+    </section>
+    <section id="admin">
+      <h2>Team and policy controls</h2>
+      <div class="row">
+        <input type="password" placeholder="Admin token" id="token" /><button
+          onclick="refresh()"
+        >
+          Unlock
+        </button>
+      </div>
+      <div id="controls" hidden>
+        <p>
+          Choose an existing team to update its limits or issue a key for a new
+          team.
+        </p>
+        <div class="row">
+          <select id="team" onchange="fill()"></select
+          ><input id="titleBox" placeholder="Team name" /><select id="policy">
+            <option>cheapest</option>
+            <option>fastest</option>
+            <option>quality</option>
+          </select>
+        </div>
+        <div class="row" style="margin-top: 12px">
+          <label>RPM <input id="rpm" size="4" value="60" /></label
+          ><label>INR <input id="budget" size="4" value="10" /></label
+          ><label>Tokens <input id="tokens" size="7" value="100000" /></label
+          ><input
+            id="topics"
+            placeholder="Blocked topics, comma separated"
+          /><button onclick="save()">Save team</button>
+        </div>
+        <pre id="newkey"></pre>
+        <textarea
+          id="template"
+          placeholder="New version with {{order}} and {{facts}}"
+        ></textarea
+        ><button onclick="promptEdit(false)">Add version</button>
+        <input type="number" min="1" id="live" value="1" /><button
+          onclick="promptEdit(true)"
+        >
+          Promote
+        </button>
+      </div>
+    </section>
+  </main>
+  <script>
+    const el = (id) => document.getElementById(id),
+      esc = (x) =>
+        String(x ?? "—")
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;");
+    const money = (x) => "₹" + x.toFixed(4);
+    const table = (cols, rows) =>
+      "<table><tr>" +
+      cols
+        .split("|")
+        .map((x) => "<th>" + x + "</th>")
+        .join("") +
+      "</tr>" +
+      rows
+        .map(
+          (r) =>
+            "<tr>" + r.map((x) => "<td>" + esc(x) + "</td>").join("") + "</tr>",
+        )
+        .join("") +
+      "</table>";
+    async function api(path, data) {
+      const r = await fetch("/api/" + path, {
+        method: data ? "POST" : "GET",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: "Bearer " + el("token").value,
+        },
+        body: JSON.stringify(data),
+      });
+      const j = await r.json();
+      if (!r.ok) throw Error(j.error.message);
+      return j;
+    }
+    let teams = [];
+    async function refresh() {
+      const d = await api("status"),
+        a = d.events,
+        n = a.length,
+        sorted = a.map((x) => x.ms).sort((x, y) => x - y);
+      const pct = (f) =>
+          Math.round((100 * a.filter(f).length) / (n || 1)) + "%",
+        q = (p) => (sorted[Math.ceil(n * p) - 1] || 0) + " ms";
+      el("health").textContent =
+        (d.models[0].model.startsWith("sim") ? "Simulator" : "● Connected") +
+        " · " +
+        d.storage;
+      el("metrics").innerHTML = [
+        ["Requests", n],
+        ["P50 latency", q(0.5)],
+        ["P95 latency", q(0.95)],
+        ["Cache hits", pct((x) => x.cache)],
+        ["Error rate", pct((x) => x.status >= 400)],
+      ]
+        .map(
+          ([k, v]) =>
+            "<article><small>" + k + "</small><b>" + v + "</b></article>",
+        )
+        .join("");
+      const recent = a.slice(0, 40).reverse();
+      el("chart").innerHTML = recent
+        .map(
+          (x) =>
+            '<span title="' +
+            x.ms +
+            ' ms" style="height:' +
+            Math.max(
+              3,
+              (x.ms / Math.max(1, ...recent.map((y) => y.ms))) * 100,
+            ) +
+            "%;background:" +
+            (x.status >= 400 ? "#de5030" : x.fallback ? "#e2ae49" : "#448061") +
+            '"></span>',
+        )
+        .join("");
+      el("caption").textContent =
+        "Last " +
+        recent.length +
+        " requests · green success / amber fallback / red error";
+      el("events").innerHTML = table(
+        "Time|Source|Team|Route|Provider|Tokens|Cost|Latency|Status|Flags",
+        a
+          .slice(0, 16)
+          .map((x) => [
+            new Date(x.at).toLocaleTimeString(),
+            x.source,
+            x.team,
+            x.route,
+            x.provider,
+            x.tokens,
+            money(x.cost),
+            x.ms + " ms",
+            x.status,
+            x.cache
+              ? "Cache"
+              : x.fallback
+                ? "Fallback"
+                : x.repaired
+                  ? "Repair"
+                  : "—",
+          ]),
+      );
+      const totals = new Map();
+      for (const x of a)
+        if (x.team) totals.set(x.team, (totals.get(x.team) || 0) + x.cost);
+      el("spend").innerHTML = table(
+        "Team|INR",
+        Array.from(totals)
+          .sort((a, b) => b[1] - a[1])
+          .slice(0, 8)
+          .map(([k, v]) => [k, money(v)]),
+      );
+      el("targets").innerHTML = table(
+        "Provider|Model",
+        d.models.map((x) => [x.name, x.model]),
+      );
+      const run = d.runs[0];
+      el("state").textContent =
+        "Live v" +
+        d.prompt.live +
+        " · baseline vs latest · 3 cases × 2 models · " +
+        (run?.status || "No runs yet");
+      el("results").innerHTML = table(
+        "Prompt|Model|Accuracy|Mean latency|Cost|Errors",
+        (run?.rows || []).map((x) => [
+          "v" + x.version,
+          x.model,
+          Math.round(x.accuracy * 100) + "%",
+          x.ms + " ms",
+          money(x.cost),
+          x.errors,
+        ]),
+      );
+      el("versions").textContent =
+        d.prompt.versions.map((s, i) => "v" + (i + 1) + "  " + s).join("\n") +
+        "\n\n" +
+        d.dataset.map((x) => x.join(" · ")).join("\n");
+      teams = d.teams;
+      el("controls").hidden = !d.admin;
+      el("team").innerHTML =
+        '<option value="">New team</option>' +
+        teams
+          .map(
+            (t) => '<option value="' + t.id + '">' + esc(t.name) + "</option>",
+          )
+          .join("");
+      if (run?.status === "running" && Date.now() - run.at < 65000)
+        setTimeout(refresh, 4500);
+    }
+    async function runAgent(btn) {
+      btn.disabled = true;
+      el("answer").textContent = "Checking order…";
+      try {
+        const r = await api("agent", { order: el("order").value.slice(0, 4) });
+        el("answer").textContent =
+          r.steps.map((x) => x.name).join(" → ") + " · " + r.answer;
+      } catch (e) {
+        el("answer").textContent = e.message;
+      } finally {
+        btn.disabled = false;
+        setTimeout(refresh, 800);
+      }
+    }
+    async function runEval(btn) {
+      btn.disabled = true;
+      try {
+        await api("run", {});
+        await refresh();
+      } finally {
+        btn.disabled = false;
+      }
+    }
+    function fill() {
+      const t = teams.find((t) => t.id === el("team").value) || {};
+      for (const [k, v] of Object.entries({
+        rpm: t.rpm ?? 60,
+        titleBox: t.name || "",
+        tokens: t.token_budget ?? 100000,
+        budget: t.budget_inr ?? 10,
+        policy: t.policy || "cheapest",
+        topics: t.blocked_topics || [],
+      }))
+        el(k).value = v;
+    }
+    async function save() {
+      const id = el("team").value;
+      const r = await api(id ? "team" : "eval/team", {
+        id,
+        name: el("titleBox").value,
+        rpm: +el("rpm").value,
+        token_budget: +el("tokens").value,
+        budget_inr: +el("budget").value,
+        policy: el("policy").value,
+        blocked_topics: el("topics")
+          .value.split(",")
+          .map((x) => x.trim())
+          .filter(Boolean),
+      });
+      el("newkey").textContent = r.api_key || "Settings saved";
+      refresh();
+    }
+    async function promptEdit(p) {
+      await api(
+        "prompt",
+        p ? { live: +el("live").value } : { template: el("template").value },
+      );
+      refresh();
+    }
+    window.onunhandledrejection = (e) => alert(e.reason.message);
+    refresh();
+  </script>
+</html>

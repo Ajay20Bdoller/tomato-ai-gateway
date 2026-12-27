@@ -19,6 +19,32 @@ Use /v1 as the SDK base path. Unknown models follow team policy. Team creation a
 
 ## Setup
 
+Copy [.env.example](.env.example) to .env and keep .env private. For a local simulation leave all provider and storage keys blank.
+
+```sh
+npm ci
+npm test
+node --env-file=.env server.mjs
+```
+
+### Test logins
+
+No login is required for the dashboard or mock refund desk. Try T102 for a denied refund. Use the provisioning example above for a temporary test identity. The key remains valid until its budget is exhausted or its record is removed. For local admin testing, choose a private ADMIN_TOKEN in .env, restart and enter it under Admin. No production credentials are published.
+
+### Feature status
+
+| Area | Status |
+|---|---|
+| Chat, SSE, tools, chaos, team limits | Live. Both active models share Groq. |
+| Guardrails and cache | Pattern redaction, topic checks, schema retry and sparse concept vectors implemented. |
+| Registry, evals and agent | Live. Mock orders use lookup_order and issue_refund. |
+| Observability and MCP | Dashboard and team_spend available. Some trace writes were missing in testing. |
+| Load target | Above target. See Verification below. |
+
+### AI usage log
+
+On 27 December 2026, OpenAI Codex generated the gateway, dashboard, storage adapters, agent, tests and documentation from the assignment. Codex also ran tests, created the repository and deployed the application with user authorization. Groq hosted the two inference models used for live tests and evaluations. The results below cover a small test set.
+
 Use Node 22+, npm ci, npm test and npm start. Local server listens on 127.0.0.1:3000. Set EVAL_ENABLED=true to enable provisioning and chaos. Set ADMIN_TOKEN for the dashboard controls. Configure GROQ_API_KEY plus OPENAI_API_KEY or GEMINI_API_KEY for separate upstreams. Without keys a deterministic simulator runs. The live build uses two real Groq models, GPT-OSS 20B and 120B. A second vendor credential is still needed for cross-provider failover.
 
 Deploy with Vercel CLI from the repo root. Connect a private Blob store for persistence or set UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN. USD_INR defaults to 85. Prices in providers.mjs are illustrative per million tokens. Costs use reported token counts.

@@ -1,5 +1,42 @@
 # Tomato architecture
 
+## Component diagram
+
+```mermaid
+flowchart LR
+  Client --> Gateway
+  Dashboard --> Control
+  Control --> Agent
+  Control --> Eval
+  Eval --> Gateway
+  Agent --> Gateway
+  Agent --> Orders
+  Gateway --> Providers
+  Gateway --> Store
+  Control --> Store
+  Gateway -.-> Queue
+  Queue --> Traces
+  Traces --> Dashboard
+  Traces --> MCP
+```
+
+Queue represents in-process background work. Blob writes run in a request-scoped async task. Redis and memory use an in-process batch queue.
+
+## Data model
+
+| Record | Identifier and fields |
+|---|---|
+| Team | API key digest maps to ID, policy, budgets, usage, timestamps and pending reservations. A team index maps IDs back to storage keys. |
+| Cache | Team and generation settings partition entries with concept vector, intent, expiry, model response and provider. |
+| Registry | Ordered prompt templates use one-based version numbers and a live pointer. |
+| Eval run | Job ID, start, status and model/version rows with accuracy, errors, latency and cost. |
+| Refund | Mock order ID maps to a refund timestamp. Order facts and test cases are in jobs.mjs. |
+| Trace | Request ID, team, time, source, route, provider attempts, status, usage, cost, latency and cache flags. |
+
+## Trade-offs
+
+One deployment simplifies setup but shares capacity between chat and evaluations. Conditional writes protect counters at the cost of extra storage round trips. Trace writes are best effort and some events were missing during live testing.
+
 ## Request path
 
 OpenAI clients → Node function → key lookup and RPM → policy and input scrubbing → cache → reservation → provider → usage settlement → response.

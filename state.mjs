@@ -142,6 +142,16 @@ export function background(p) {
 const queue = [];
 let draining;
 export function trace(event) {
+  // Keep each Blob flush in the originating request's waitUntil context.
+  if (blob) {
+    background(Promise.resolve().then(() =>
+      edit("traces", [], (a) => {
+        a.unshift(event);
+        a.length = Math.min(a.length, 1000);
+      })
+    ));
+    return;
+  }
   queue.push(event);
   if (!draining) {
     draining = new Promise((resolve) => setImmediate(resolve))
